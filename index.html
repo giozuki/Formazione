@@ -126,15 +126,18 @@ header p{margin:10px 0 0;color:var(--muted);max-width:42ch}
 .slot.empty::before{display:none}
 .slot.empty .shirt path{fill:rgba(255,255,255,.1);stroke:var(--chalk);stroke-width:2;stroke-dasharray:4 3;animation:dash 1.6s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-14}}
-.slot .name{font-weight:700;font-size:clamp(11.5px,3.2vw,14px);background:rgba(6,14,10,.75);border:1px solid rgba(255,255,255,.12);padding:1px 8px;border-radius:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* nome in campo: maiuscolo condensato, senza riquadro; l'alone scuro lo tiene leggibile su erba e linee */
+.slot .name{font:900 clamp(15px,4.2vw,19px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.045em;padding:2px 2px 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 1px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6);transition:color .15s,text-shadow .15s}
+.slot.empty .name{opacity:.7}
 .slot .alter{font-size:clamp(9.5px,2.6vw,11px);font-style:italic;font-weight:600;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-.slot .role{font-size:9.5px;font-weight:700;letter-spacing:.14em;opacity:.75}
+.slot .role{font-size:9.5px;font-weight:700;letter-spacing:.16em;opacity:.8;text-shadow:0 1px 2px rgba(0,0,0,.9)}
 .slot .ovrb{position:absolute;top:0;left:calc(50% + clamp(44px,12.5vw,62px)/2 - 16px);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
   font:900 13px var(--f-display);color:var(--fi);background:var(--fb);box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1.5px rgba(0,0,0,.25)}
 .slot.picked .shirt{transform:scale(1.14) translateY(-3px)}
-.slot.picked .name{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.slot.picked .name{color:var(--lime);text-shadow:0 0 1px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.85),0 0 12px rgba(212,255,58,.7)}
 .slot.over .shirt{transform:scale(1.2)}
-.slot.over .name{outline:2px solid var(--lime)}
+.slot.over .name{color:var(--lime)}
 .slot.ghosted{opacity:.3}
 @keyframes pop{0%{transform:scale(.3) translateY(-16px);opacity:0}60%{transform:scale(1.22);opacity:1}100%{transform:none}}
 .slot.pop .shirt,.intro .slot:not(.empty) .shirt{animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards}
@@ -152,7 +155,7 @@ header p{margin:10px 0 0;color:var(--muted);max-width:42ch}
 
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%) scale(1.2) rotate(-4deg);color:var(--chalk)}
 .ghost .shirt{width:62px;filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}
-.ghost .name{font-weight:700;font-size:14px;background:var(--lime);color:var(--lime-ink);padding:1px 8px;border-radius:6px;white-space:nowrap}
+.ghost .name{font:900 18px/1 var(--f-display);text-transform:uppercase;letter-spacing:.045em;color:var(--lime);white-space:nowrap;text-shadow:0 0 1px #000,0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(212,255,58,.6)}
 
 .hint{font-size:13.5px;color:var(--muted);margin:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -220,6 +223,12 @@ header p{margin:10px 0 0;color:var(--muted);max-width:42ch}
 .album{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:6px 16px 14px;scrollbar-width:none;perspective:700px;
   -webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 32px),transparent);mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 32px),transparent)}
 .album::-webkit-scrollbar{display:none}
+.album.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.album.dragging .fut{pointer-events:none}
+.album-nav{order:1;display:flex;gap:6px}
+.album-nav button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:900 20px/1 var(--f-display);cursor:pointer;transition:border-color .15s,opacity .15s}
+.album-nav button:hover:not(:disabled){border-color:var(--lime);color:var(--lime)}
+.album-nav button:disabled{opacity:.35;cursor:default}
 .album .fut{flex:none;font-size:10.5px;cursor:pointer;scroll-snap-align:start;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 .album .fut:hover,.album .fut:focus-visible{transform:rotateY(-10deg) rotateX(5deg) translateY(-5px) scale(1.03);outline:none}
 .album .fut:active{transform:scale(.96)}
@@ -335,7 +344,7 @@ dialog.card::backdrop{background:rgba(3,8,5,.75);backdrop-filter:blur(4px)}
   </div>
 
   <div>
-    <p class="label"><b>03</b>Album figurine</p>
+    <p class="label"><b>03</b>Album figurine<span class="album-nav"><button type="button" id="albPrev" aria-label="Figurine precedenti">‹</button><button type="button" id="albNext" aria-label="Figurine successive">›</button></span></p>
     <div class="album" id="album"></div>
     <p class="hint">Tocca una figurina per darle un alter ego, un numero o (se vuoi) le statistiche.</p>
   </div>
@@ -611,6 +620,51 @@ function renderAlbum(){
 }
 $("album").addEventListener("click", e=>{ const b = e.target.closest("[data-pl]"); if(b) openCard(+b.dataset.pl); });
 
+// ── Scorrere l'album da desktop: frecce, rotellina, trascinamento col mouse, tasti ← →
+const album = $("album");
+const albumMax = ()=> album.scrollWidth - album.clientWidth;
+const cardStep = ()=>{ const c = album.querySelector(".fut"); return c ? c.getBoundingClientRect().width + 12 : 160; };
+function albumNav(){ $("albPrev").disabled = album.scrollLeft <= 2; $("albNext").disabled = album.scrollLeft >= albumMax() - 2; }
+function albumBy(cards){ album.scrollBy({left:cards*cardStep(), behavior:calm.matches ? "auto" : "smooth"}); }
+$("albPrev").addEventListener("click", ()=>albumBy(-2));
+$("albNext").addEventListener("click", ()=>albumBy(2));
+album.addEventListener("scroll", albumNav, {passive:true});
+window.addEventListener("resize", albumNav);
+// rotellina verticale → una figurina per scatto (l'aggancio delle carte annullerebbe spostamenti piccoli)
+let lastWheel = 0;
+album.addEventListener("wheel", e=>{
+  if(Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // trackpad orizzontale: ci pensa il browser
+  const dir = Math.sign(e.deltaY);
+  if((dir < 0 && album.scrollLeft <= 2) || (dir > 0 && album.scrollLeft >= albumMax() - 2)) return; // ai bordi la pagina scorre normalmente
+  e.preventDefault();
+  if(Date.now() - lastWheel < 280) return;
+  lastWheel = Date.now(); albumBy(dir);
+}, {passive:false});
+// trascinamento col mouse (sul touch lo scorrimento è già nativo)
+let albDrag = null, albMoved = false;
+album.addEventListener("pointerdown", e=>{ if(e.pointerType==="mouse" && e.button===0){ albDrag = {x:e.clientX, s:album.scrollLeft, id:e.pointerId}; albMoved = false; } });
+album.addEventListener("pointermove", e=>{
+  if(!albDrag || e.pointerId!==albDrag.id) return;
+  const dx = e.clientX - albDrag.x;
+  if(!albMoved && Math.abs(dx) < 6) return;
+  if(!albMoved){ albMoved = true; album.classList.add("dragging"); album.setPointerCapture(e.pointerId); }
+  album.scrollLeft = albDrag.s - dx;
+});
+function albumDragEnd(e){
+  if(!albDrag || e.pointerId!==albDrag.id) return;
+  albDrag = null;
+  if(albMoved){ album.classList.remove("dragging"); setTimeout(()=>{ albMoved = false; }, 0); }
+}
+album.addEventListener("pointerup", albumDragEnd);
+album.addEventListener("pointercancel", albumDragEnd);
+album.addEventListener("click", e=>{ if(albMoved){ e.stopPropagation(); e.preventDefault(); } }, true); // dopo un trascinamento non aprire la figurina
+album.addEventListener("keydown", e=>{
+  if(e.key!=="ArrowLeft" && e.key!=="ArrowRight") return;
+  const cur = e.target.closest(".fut"); if(!cur) return;
+  const next = e.key==="ArrowRight" ? cur.nextElementSibling : cur.previousElementSibling;
+  if(next){ e.preventDefault(); next.focus({preventScroll:true}); next.scrollIntoView({inline:"nearest", block:"nearest", behavior:calm.matches ? "auto" : "smooth"}); }
+});
+
 let cardP = null;
 function renderFut(){
   const t = tierOf(cardP), f = $("fut");
@@ -812,7 +866,7 @@ window.addEventListener("hashchange", loadFromHash);
 const d = new Date().toLocaleDateString("it-IT",{weekday:"long", day:"numeric", month:"long"});
 $("today").textContent = "Matchday · " + d;
 
-render();
+render(); albumNav();
 loadFromHash();
 setTimeout(()=>{ $("slots").classList.remove("intro"); $("pitch").classList.remove("boot"); }, 2400);
 })();
