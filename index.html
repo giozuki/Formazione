@@ -12,20 +12,19 @@
 :root{
   --bg:#eef1ea; --surface:#ffffff; --ink:#17201a; --muted:#5d6b61; --line:#d5dcd2;
   --turf-a:#2f8a4a; --turf-b:#2a7f43; --chalk:#f4f7ef;
-  --kit:#c8202f; --kit-ink:#fff6e8; --gk:#1f6fd1; --accent:#c8202f;
-  --sel:#ffd23f;
+  --accent:#c8202f; --sel:#ffd23f;
   --f-display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --f-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111814; --surface:#1a231d; --ink:#e8eee6; --muted:#9aa89e; --line:#2c3830;
   --turf-a:#256f3b; --turf-b:#216636; --chalk:#e9efe4;
-  --kit:#d8323f; --kit-ink:#fff6e8; --gk:#2a78dc; --accent:#ff5c66; --sel:#ffd23f;
+  --accent:#ff5c66; --sel:#ffd23f;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111814; --surface:#1a231d; --ink:#e8eee6; --muted:#9aa89e; --line:#2c3830;
   --turf-a:#256f3b; --turf-b:#216636; --chalk:#e9efe4;
-  --kit:#d8323f; --kit-ink:#fff6e8; --gk:#2a78dc; --accent:#ff5c66; --sel:#ffd23f;
+  --accent:#ff5c66; --sel:#ffd23f;
   color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -42,7 +41,7 @@ header p{margin:8px 0 0;color:var(--muted)}
 .modules{display:flex;flex-wrap:wrap;gap:8px}
 .mod{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.03em;padding:5px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
 .mod[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 
 .pitch{position:relative;width:100%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;
   background:repeating-linear-gradient(180deg,var(--turf-a) 0 8.33%,var(--turf-b) 8.33% 16.66%);
@@ -50,16 +49,15 @@ button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .badge{position:absolute;left:5.5%;top:4.5%;font-family:var(--f-display);font-weight:900;font-size:clamp(28px,8vw,44px);line-height:1;color:var(--chalk);opacity:.92;font-variant-numeric:tabular-nums;pointer-events:none}
 
+.shirt text{font-family:var(--f-display);font-weight:900;font-size:22px;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
 .slot{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;background:none;border:0;padding:4px;cursor:grab;color:var(--chalk);
   width:24%;max-width:110px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1)}
 .slot .shirt{width:clamp(42px,12vw,60px);height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));transition:transform .15s}
-.slot .shirt path{fill:var(--kit)}
-.slot.gk .shirt path{fill:var(--gk)}
 .slot.empty{cursor:default}
 .slot.empty .shirt path{fill:rgba(255,255,255,.12);stroke:var(--chalk);stroke-width:2;stroke-dasharray:4 3}
-.slot .shirt text{font-family:var(--f-display);font-weight:900;font-size:22px;fill:var(--kit-ink)}
 .slot .name{font-weight:700;font-size:clamp(11.5px,3.2vw,14px);background:rgba(10,30,15,.62);padding:1px 8px;border-radius:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.slot .alter{font-size:clamp(9.5px,2.6vw,11px);font-style:italic;font-weight:600;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .slot .role{font-size:9.5px;font-weight:700;letter-spacing:.12em;opacity:.8}
 .slot.picked .shirt{transform:scale(1.12)}
 .slot.picked .name{background:var(--sel);color:#1d1a08}
@@ -76,22 +74,95 @@ button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%) scale(1.15);color:var(--chalk)}
 .ghost .shirt{width:60px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
-.ghost .shirt path{fill:var(--kit)}
-.ghost .shirt text{font-family:var(--f-display);font-weight:900;font-size:22px;fill:var(--kit-ink)}
 .ghost .name{font-weight:700;font-size:14px;background:var(--sel);color:#1d1a08;padding:1px 8px;border-radius:6px;white-space:nowrap}
 
 .hint{font-size:13.5px;color:var(--muted);margin:0}
-.reset{justify-self:start;font:600 14px var(--f-body);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.slot,.slot .shirt{transition:none}}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 14px var(--f-body);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Divise */
+.panel{border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.panel>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-weight:700}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary .sum-shirts{display:flex;gap:2px}
+.panel>summary .sum-shirts .shirt{width:30px}
+.panel>summary .sum-txt{display:grid;line-height:1.2}
+.panel>summary .sum-txt small{font-weight:500;color:var(--muted);font-size:12.5px}
+.panel>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.panel[open]>summary::after{transform:rotate(-135deg)}
+.panel-body{padding:0 12px 12px;display:grid;gap:12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:2px;gap:2px;justify-self:start}
+.seg button{font:600 13.5px var(--f-body);border:0;background:none;color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.kit-group h3{margin:0 0 6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.kit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.kit{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1.5px solid transparent;border-radius:10px;background:none;color:var(--ink);cursor:pointer;font:500 11.5px var(--f-body);line-height:1.15;text-align:center}
+.kit .shirt{width:40px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.18))}
+.kit[aria-pressed="true"]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);font-weight:700}
+
+/* Rosa */
+.roster{display:grid;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.pl .shirt{width:34px;flex:none}
+.pl .who{display:grid;line-height:1.2;min-width:0}
+.pl .who b{font-weight:700}
+.pl .who i{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .who i.add{font-style:normal;opacity:.75}
+.pl .ovr{margin-left:auto;font-family:var(--f-display);font-weight:900;font-size:22px;color:#a87a1e}
+
+/* Figurina */
+dialog.card{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(360px,calc(100vw - 32px));width:100%}
+dialog.card::backdrop{background:rgba(5,12,8,.6);backdrop-filter:blur(2px)}
+.card-inner{background:var(--surface);border-radius:18px;padding:16px;display:grid;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.fut{position:relative;justify-self:center;width:230px;padding:16px 16px 18px;color:#2b1d05;
+  background:linear-gradient(160deg,#fbe7a8 0%,#e7c066 45%,#c9963a 100%);
+  clip-path:polygon(12% 0,88% 0,100% 7%,100% 88%,50% 100%,0 88%,0 7%);
+  display:grid;justify-items:center;gap:2px;text-align:center}
+.fut::before{content:"";position:absolute;inset:6px;clip-path:inherit;border:0;background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 40%);pointer-events:none}
+.fut-top{position:absolute;left:18px;top:18px;display:grid;justify-items:center;line-height:.9;font-family:var(--f-display);font-weight:900}
+.fut-top .ovr{font-size:40px}
+.fut-top .pos{font-size:18px;letter-spacing:.04em}
+.fut .shirt{width:110px;margin:10px 0 4px;filter:drop-shadow(0 6px 6px rgba(60,35,0,.35))}
+.fut-name{font-family:var(--f-display);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fut-alter{font-style:italic;font-weight:600;font-size:14px;min-height:1.2em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fut-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(43,29,5,.3);font-variant-numeric:tabular-nums}
+.fut-stats div{display:flex;gap:6px;align-items:baseline;font-size:13px}
+.fut-stats b{font-family:var(--f-display);font-weight:900;font-size:19px;min-width:22px;text-align:right}
+.field{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.field input[type=text],.field input[type=number]{font:500 15px var(--f-body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-transform:none;letter-spacing:0;width:100%}
+.fields{display:grid;grid-template-columns:1fr 84px;gap:10px}
+.stat-edit{display:grid;gap:6px}
+.stat-edit label{display:grid;grid-template-columns:1fr 34px;align-items:center;gap:2px 8px;font-size:13px}
+.stat-edit input{grid-column:1/-1;width:100%;accent-color:#b8862e}
+.stat-edit output{font-family:var(--f-display);font-weight:900;font-size:18px;text-align:right}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+
+/* Avvisi */
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sel) 30%,var(--surface));border:1.5px solid var(--sel);font-weight:600;font-size:14px}
+.banner[hidden]{display:none}
+.banner .btn{margin-left:auto;padding:6px 12px;background:var(--surface)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:opacity .2s,transform .2s;pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.slot,.slot .shirt,.toast{transition:none}}
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="shirt-clip"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 9 37 12 32 12 C27 12 22 9 20 4 Z"/></clipPath>
+</defs></svg>
 
 <div class="wrap">
   <header>
     <h1>Formazione <span>a 8</span></h1>
     <p>Scegli il modulo e trascina i giocatori: se lasci uno sopra un altro, si scambiano di posto.</p>
   </header>
+
+  <div class="banner" id="banner" hidden>
+    <span>Stai guardando la formazione di un amico.</span>
+    <button class="btn" type="button" id="undoShared">Torna alla mia</button>
+  </div>
 
   <div>
     <p class="label">Modulo</p>
@@ -121,13 +192,108 @@ button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
   </div>
 
   <p class="hint">Si può anche toccare un giocatore e poi toccare il posto dove metterlo. Trascina qualcuno qui sopra per toglierlo dal campo.</p>
-  <button class="reset" id="reset" type="button">Rimetti tutti in campo</button>
+  <div class="actions">
+    <button class="btn primary" id="share" type="button">Condividi formazione</button>
+    <button class="btn" id="reset" type="button">Rimetti tutti in campo</button>
+  </div>
+
+  <details class="panel" id="kitPanel">
+    <summary><span class="sum-shirts" id="kitSumShirts"></span><span class="sum-txt">Divise<small id="kitSumTxt"></small></span></summary>
+    <div class="panel-body" id="kitBody"></div>
+  </details>
+
+  <div>
+    <p class="label">La rosa</p>
+    <div class="roster" id="roster"></div>
+  </div>
 </div>
+
+<dialog class="card" id="card">
+  <div class="card-inner">
+    <div class="fut" id="fut"></div>
+    <div class="fields">
+      <label class="field">Alter ego<input type="text" id="alterIn" maxlength="28" placeholder="es. Pirlo" autocomplete="off"></label>
+      <label class="field">Numero<input type="number" id="numIn" min="1" max="99" inputmode="numeric"></label>
+    </div>
+    <div class="stat-edit" id="statEdit"></div>
+    <div class="card-actions">
+      <button class="btn" type="button" id="statsToggle"></button>
+      <button class="btn primary" type="button" id="cardClose">Fatto</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
-const PLAYERS = ["Giosuè","Matteo","Luca","Di Gioia","Peppe","Cuna","Mimmo","Vincenzo"];
-const INIT = ["GI","MA","LU","DG","PE","CU","MI","VI"];
+// ── La rosa: quando cambia la compagnia, si modifica qui. "alter" è l'alter ego di partenza
+//    (ognuno può cambiarlo dalla figurina sul proprio telefono).
+const ROSA = [
+  {nome:"Giosuè",   num:10, alter:""},
+  {nome:"Matteo",   num:7,  alter:""},
+  {nome:"Luca",     num:4,  alter:""},
+  {nome:"Di Gioia", num:5,  alter:""},
+  {nome:"Peppe",    num:8,  alter:""},
+  {nome:"Cuna",     num:9,  alter:""},
+  {nome:"Mimmo",    num:11, alter:""},
+  {nome:"Fordog",   num:1,  alter:""},
+];
+// Statistiche della figurina: compaiono solo se qualcuno le aggiunge.
+const STATS = [["VEL","Velocità"],["TIR","Tiro"],["PAS","Passaggi"],["DRI","Dribbling"],["FIA","Fiato"],["SCU","Scuse a fine partita"]];
+
+// ── Divise. p = disegno: tinta | strisce | cerchi | meta | fascia | banda | centro | scacchi | bande
+//    b = colore base, a = secondo colore, t = colletto e polsini, i = colore della scritta
+const KITS = [
+  {id:"rosso",   g:"Colori", n:"Rosso",    b:"#c8202f", i:"#fff6e8"},
+  {id:"blu",     g:"Colori", n:"Blu",      b:"#1f6fd1", i:"#ffffff"},
+  {id:"notte",   g:"Colori", n:"Blu notte",b:"#1b2a55", i:"#ffffff"},
+  {id:"celeste", g:"Colori", n:"Celeste",  b:"#7cc0ea", i:"#0d2a52"},
+  {id:"bianco",  g:"Colori", n:"Bianco",   b:"#f3f3ee", i:"#17201a"},
+  {id:"nero",    g:"Colori", n:"Nero",     b:"#1b1d1f", i:"#ffffff"},
+  {id:"giallo",  g:"Colori", n:"Giallo",   b:"#f2c518", i:"#17201a"},
+  {id:"arancio", g:"Colori", n:"Arancione",b:"#f07a1a", i:"#ffffff"},
+  {id:"verde",   g:"Colori", n:"Verde",    b:"#19a35a", i:"#ffffff"},
+  {id:"viola",   g:"Colori", n:"Viola",    b:"#6b3fa0", i:"#ffffff"},
+  {id:"rosa",    g:"Colori", n:"Rosa",     b:"#f27eb2", i:"#2a0f1d"},
+  {id:"grigio",  g:"Colori", n:"Grigio",   b:"#8a9094", i:"#ffffff"},
+
+  {id:"milan",   g:"Club", n:"Milan",       b:"#111111", a:"#d0102e", p:"strisce", i:"#ffffff"},
+  {id:"inter",   g:"Club", n:"Inter",       b:"#111111", a:"#0a4ba0", p:"strisce", i:"#ffffff"},
+  {id:"juve",    g:"Club", n:"Juventus",    b:"#111111", a:"#f5f5f5", p:"strisce", i:"#f2c518"},
+  {id:"napoli",  g:"Club", n:"Napoli",      b:"#12a0d7", t:"#0b3a6b", i:"#ffffff"},
+  {id:"roma",    g:"Club", n:"Roma",        b:"#8e1f2f", t:"#f0bc42", i:"#f0bc42"},
+  {id:"lazio",   g:"Club", n:"Lazio",       b:"#87c6ec", t:"#ffffff", i:"#0d2a52"},
+  {id:"fiore",   g:"Club", n:"Fiorentina",  b:"#5b2d8e", t:"#ffffff", i:"#ffffff"},
+  {id:"atalanta",g:"Club", n:"Atalanta",    b:"#111111", a:"#1d5ea8", p:"strisce", i:"#ffffff"},
+  {id:"toro",    g:"Club", n:"Torino",      b:"#7a1f2b", t:"#ffffff", i:"#ffffff"},
+  {id:"genoa",   g:"Club", n:"Genoa",       b:"#b0142a", a:"#0b2a5b", p:"meta", i:"#ffffff"},
+  {id:"samp",    g:"Club", n:"Sampdoria",   b:"#1f5fb0", p:"bande", a:["#ffffff","#d0102e","#111111","#ffffff"], i:"#ffffff"},
+  {id:"barca",   g:"Club", n:"Barcellona",  b:"#004d98", a:"#a50044", p:"strisce", i:"#f2c518"},
+  {id:"real",    g:"Club", n:"Real Madrid", b:"#fafafa", t:"#c9a24a", i:"#1c2b5a"},
+  {id:"united",  g:"Club", n:"Man United",  b:"#da291c", t:"#ffffff", i:"#ffffff"},
+  {id:"bayern",  g:"Club", n:"Bayern",      b:"#dc052d", t:"#ffffff", i:"#ffffff"},
+  {id:"psg",     g:"Club", n:"PSG",         b:"#0f2a5c", a:"#d2122e", p:"centro", i:"#ffffff"},
+  {id:"ajax",    g:"Club", n:"Ajax",        b:"#ffffff", a:"#d2122e", p:"centro", i:"#ffffff"},
+  {id:"boca",    g:"Club", n:"Boca Juniors",b:"#0a2d6b", a:"#f6c400", p:"banda", i:"#f6c400"},
+  {id:"celtic",  g:"Club", n:"Celtic",      b:"#ffffff", a:"#0a8a3e", p:"cerchi", i:"#ffffff"},
+
+  {id:"italia",  g:"Nazionali", n:"Italia",     b:"#1f63c4", t:"#ffffff", i:"#ffffff"},
+  {id:"brasile", g:"Nazionali", n:"Brasile",    b:"#f7d116", t:"#1f9a48", i:"#1a4fa0"},
+  {id:"argentina",g:"Nazionali",n:"Argentina",  b:"#ffffff", a:"#6cb4e4", p:"strisce", i:"#1a2d5c"},
+  {id:"olanda",  g:"Nazionali", n:"Olanda",     b:"#f36c21", t:"#111111", i:"#ffffff"},
+  {id:"germania",g:"Nazionali", n:"Germania",   b:"#f5f5f5", t:"#111111", i:"#111111"},
+  {id:"francia", g:"Nazionali", n:"Francia",    b:"#1b2f6b", t:"#d7263d", i:"#ffffff"},
+  {id:"spagna",  g:"Nazionali", n:"Spagna",     b:"#c60b1e", t:"#f2c518", i:"#f2c518"},
+  {id:"portogallo",g:"Nazionali",n:"Portogallo",b:"#a6192e", t:"#1d7a3e", i:"#f2c518"},
+  {id:"croazia", g:"Nazionali", n:"Croazia",    b:"#ffffff", a:"#d2122e", p:"scacchi", i:"#1a2d5c"},
+  {id:"inghilterra",g:"Nazionali",n:"Inghilterra",b:"#ffffff", t:"#0b2a5b", i:"#0b2a5b"},
+  {id:"peru",    g:"Nazionali", n:"Perù",       b:"#ffffff", a:"#d2122e", p:"fascia", i:"#111111"},
+  {id:"messico", g:"Nazionali", n:"Messico",    b:"#0b6b3a", t:"#ffffff", i:"#ffffff"},
+  {id:"giappone",g:"Nazionali", n:"Giappone",   b:"#1b2f80", t:"#ffffff", i:"#ffffff"},
+];
+const KIT = Object.fromEntries(KITS.map(k=>[k.id,k]));
+
 const ROLE_NAME = {POR:"Porta",DIF:"Difesa",CEN:"Centrocampo",TRQ:"Trequarti",ATT:"Attacco"};
 const GK = {r:"POR",x:50,y:88};
 const row = (r,y,xs)=>xs.map(x=>({r,x,y}));
@@ -139,18 +305,68 @@ const MODULES = [
   {label:"2-4-1", slots:[GK,...row("DIF",70,[32,68]),...row("CEN",48,[14,38,62,86]),...row("ATT",25,[50])]},
   {label:"4-2-1", slots:[GK,...row("DIF",70,[14,38,62,86]),...row("CEN",47,[32,68]),...row("ATT",25,[50])]},
 ];
+const N = ROSA.length;
 const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ── Stato: salvato sul telefono; alter ego, numeri e statistiche sono modifiche rispetto alla rosa
 const KEY = "formazione8-v1";
-let state = {m:0, slots:[0,1,2,3,4,5,6,7]};
-try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && MODULES[s.m] && Array.isArray(s.slots) && s.slots.length===8) state = s; }catch(_){}
+const fresh = ()=>({m:0, slots:[0,1,2,3,4,5,6,7], kit:"rosso", gk:"blu", alter:{}, num:{}, stats:{}});
+function clean(s){
+  const d = fresh(); if(!s || typeof s!=="object") return d;
+  if(MODULES[s.m]) d.m = s.m;
+  if(Array.isArray(s.slots) && s.slots.length===8){
+    const seen = new Set();
+    if(s.slots.every(p=>p===null || (Number.isInteger(p) && p>=0 && p<N && !seen.has(p) && seen.add(p)))) d.slots = s.slots.slice();
+  }
+  if(KIT[s.kit]) d.kit = s.kit;
+  if(KIT[s.gk]) d.gk = s.gk;
+  const obj = o=>o && typeof o==="object" ? o : {};
+  for(const [k,v] of Object.entries(obj(s.alter))) if(+k>=0 && +k<N && typeof v==="string") d.alter[k] = v.slice(0,28);
+  for(const [k,v] of Object.entries(obj(s.num))) if(+k>=0 && +k<N && Number.isInteger(v) && v>=1 && v<=99) d.num[k] = v;
+  for(const [k,v] of Object.entries(obj(s.stats))) if(+k>=0 && +k<N && Array.isArray(v) && v.length===STATS.length && v.every(x=>Number.isInteger(x) && x>=1 && x<=99)) d.stats[k] = v.slice();
+  return d;
+}
+let state;
+try{ state = clean(JSON.parse(localStorage.getItem(KEY))); }catch(_){ state = fresh(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){} }
 
-let picked = null; // {kind:"slot",i} | {kind:"bench",p}
+const alterOf = p=> p in state.alter ? state.alter[p] : ROSA[p].alter;
+const numOf = p=> state.num[p] || ROSA[p].num;
+const markOf = p=> String(numOf(p));
+const ovrOf = p=> state.stats[p] ? Math.round(state.stats[p].reduce((a,b)=>a+b,0)/STATS.length) : null;
+const isGkSlot = i=> MODULES[state.m].slots[i].r==="POR";
+const kitOfPlayer = p=>{ const i = state.slots.indexOf(p); return KIT[i>=0 && isGkSlot(i) ? state.gk : state.kit]; };
 
-function shirt(text){
-  return '<svg class="shirt" viewBox="0 0 64 60" aria-hidden="true"><path d="M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 9 37 12 32 12 C27 12 22 9 20 4 Z"/>'
-    + (text?'<text x="32" y="44" text-anchor="middle">'+text+'</text>':'') + '</svg>';
+// ── Maglia
+const SHIRT_D = "M20 4 L8 10 L2 24 L12 28 L14 22 L14 56 L50 56 L50 22 L52 28 L62 24 L56 10 L44 4 C42 9 37 12 32 12 C27 12 22 9 20 4 Z";
+function pattern(k){
+  const r = (x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(c||k.a)+'"/>';
+  switch(k.p){
+    case "strisce": return [8,20,32,44,56].map(c=>r(c-3,0,6,60)).join("");
+    case "cerchi":  return [4,16,28,40,52].map(y=>r(0,y,64,6)).join("");
+    case "meta":    return r(32,0,32,60);
+    case "banda":   return r(0,22,64,10);
+    case "centro":  return r(24,0,16,60);
+    case "fascia":  return '<polygon points="10,4 20,4 60,56 48,56" fill="'+k.a+'"/>';
+    case "scacchi": { let s=""; for(let x=0;x<64;x+=8) for(let y=0;y<60;y+=8) if(((x+y)/8)%2) s+=r(x,y,8,8); return s; }
+    case "bande":   { const h=[3,2,2,3]; let y=21, s=""; k.a.forEach((c,j)=>{ s+=r(0,y,64,h[j],c); y+=h[j]; }); return s; }
+  }
+  return "";
 }
+function lum(hex){ const n=parseInt(hex.slice(1),16); return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255; }
+function shirt(text, k){
+  let s = '<svg class="shirt" viewBox="0 0 64 60" aria-hidden="true"><g clip-path="url(#shirt-clip)"><rect width="64" height="60" fill="'+k.b+'"/>'+pattern(k);
+  if(k.t) s += '<g fill="none" stroke="'+k.t+'" stroke-width="3.2"><path d="M20 4 C22 9 27 12 32 12 C37 12 42 9 44 4"/><path d="M2 24 L12 28 M52 28 L62 24"/></g>';
+  s += '</g><path d="'+SHIRT_D+'" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1"/>';
+  if(text) s += '<text x="32" y="44" text-anchor="middle" fill="'+k.i+'" stroke="'+(lum(k.i)>.55?"rgba(0,0,0,.45)":"rgba(255,255,255,.6)")+'"'+(text.length>2?' font-size="19"':'')+'>'+esc(text)+'</text>';
+  return s + '</svg>';
+}
+const EMPTY_SHIRT = '<svg class="shirt" viewBox="0 0 64 60" aria-hidden="true"><path d="'+SHIRT_D+'"/></svg>';
+
+// ── Disegno della pagina
+let picked = null; // {kind:"slot",i} | {kind:"bench",p}
+let kitTab = "kit";
 
 function render(){
   const mod = MODULES[state.m];
@@ -161,16 +377,91 @@ function render(){
   mod.slots.forEach((s,i)=>{
     const el = box.children[i], p = state.slots[i];
     el.style.left = s.x+"%"; el.style.top = s.y+"%";
-    el.className = "slot"+(s.r==="POR"?" gk":"")+(p==null?" empty":"")+(picked&&picked.kind==="slot"&&picked.i===i?" picked":"");
-    el.setAttribute("aria-label", ROLE_NAME[s.r]+": "+(p==null?"posto libero":PLAYERS[p]));
-    el.innerHTML = shirt(p==null?"":INIT[p]) + '<span class="name">'+(p==null?"Libero":PLAYERS[p])+'</span><span class="role">'+s.r+'</span>';
+    el.className = "slot"+(p==null?" empty":"")+(picked&&picked.kind==="slot"&&picked.i===i?" picked":"");
+    const alt = p==null ? "" : alterOf(p);
+    el.setAttribute("aria-label", ROLE_NAME[s.r]+": "+(p==null?"posto libero":ROSA[p].nome+(alt?" ("+alt+")":"")));
+    el.innerHTML = (p==null ? EMPTY_SHIRT : shirt(markOf(p), KIT[s.r==="POR"?state.gk:state.kit]))
+      + '<span class="name">'+(p==null?"Libero":esc(ROSA[p].nome))+'</span>'
+      + (alt ? '<span class="alter">'+esc(alt)+'</span>' : '')
+      + '<span class="role">'+s.r+'</span>';
   });
-  const out = PLAYERS.map((_,i)=>i).filter(i=>!state.slots.includes(i));
+  const out = ROSA.map((_,i)=>i).filter(i=>!state.slots.includes(i));
   $("bench").innerHTML = out.length
-    ? out.map(p=>'<button class="chip'+(picked&&picked.kind==="bench"&&picked.p===p?" picked":"")+'" type="button" data-p="'+p+'">'+PLAYERS[p]+'</button>').join("")
+    ? out.map(p=>'<button class="chip'+(picked&&picked.kind==="bench"&&picked.p===p?" picked":"")+'" type="button" data-p="'+p+'">'+esc(ROSA[p].nome)+'</button>').join("")
     : '<span class="none">Tutti in campo.</span>';
+  renderKits(); renderRoster();
 }
 
+function renderKits(){
+  const k = KIT[state.kit], g = KIT[state.gk];
+  $("kitSumShirts").innerHTML = shirt("", k) + shirt("", g);
+  $("kitSumTxt").textContent = k.n + " · portiere " + g.n.toLowerCase();
+  const cur = kitTab==="kit" ? state.kit : state.gk;
+  const groups = [...new Set(KITS.map(x=>x.g))];
+  $("kitBody").innerHTML =
+    '<div class="seg" role="group" aria-label="Quale divisa"><button type="button" data-tab="kit" aria-pressed="'+(kitTab==="kit")+'">Squadra</button><button type="button" data-tab="gk" aria-pressed="'+(kitTab==="gk")+'">Portiere</button></div>'
+    + groups.map(gr=>'<div class="kit-group"><h3>'+gr+'</h3><div class="kit-grid">'
+        + KITS.filter(x=>x.g===gr).map(x=>'<button class="kit" type="button" data-kit="'+x.id+'" aria-pressed="'+(x.id===cur)+'">'+shirt("",x)+x.n+'</button>').join("")
+        + '</div></div>').join("");
+}
+$("kitBody").addEventListener("click", e=>{
+  const t = e.target.closest("[data-tab],[data-kit]"); if(!t) return;
+  if(t.dataset.tab) kitTab = t.dataset.tab;
+  else { state[kitTab==="kit"?"kit":"gk"] = t.dataset.kit; save(); }
+  render();
+});
+
+function renderRoster(){
+  $("roster").innerHTML = ROSA.map((r,p)=>{
+    const alt = alterOf(p), ovr = ovrOf(p);
+    return '<button class="pl" type="button" data-pl="'+p+'">'+shirt(markOf(p), kitOfPlayer(p))
+      + '<span class="who"><b>'+esc(r.nome)+'</b>'+(alt?'<i>'+esc(alt)+'</i>':'<i class="add">+ alter ego</i>')+'</span>'
+      + (ovr!=null?'<span class="ovr">'+ovr+'</span>':'')+'</button>';
+  }).join("");
+}
+$("roster").addEventListener("click", e=>{ const b = e.target.closest("[data-pl]"); if(b) openCard(+b.dataset.pl); });
+
+// ── Figurina
+let cardP = null;
+function posOf(p){ const i = state.slots.indexOf(p); return i<0 ? "PAN" : MODULES[state.m].slots[i].r; }
+function renderFut(){
+  const p = cardP, ovr = ovrOf(p), st = state.stats[p], alt = alterOf(p);
+  $("fut").innerHTML = '<div class="fut-top">'+(ovr!=null?'<span class="ovr">'+ovr+'</span>':'')+'<span class="pos">'+posOf(p)+'</span></div>'
+    + shirt(markOf(p), kitOfPlayer(p))
+    + '<div class="fut-name">'+esc(ROSA[p].nome)+'</div>'
+    + '<div class="fut-alter">'+(alt?"“"+esc(alt)+"”":"")+'</div>'
+    + (st ? '<div class="fut-stats">'+STATS.map(([c],j)=>'<div><b>'+st[j]+'</b>'+c+'</div>').join("")+'</div>' : '');
+}
+function renderStatEdit(){
+  const st = state.stats[cardP];
+  $("statEdit").innerHTML = st ? STATS.map(([c,n],j)=>'<label>'+n+'<output>'+st[j]+'</output><input type="range" min="1" max="99" value="'+st[j]+'" data-st="'+j+'" aria-label="'+n+'"></label>').join("") : "";
+  $("statsToggle").textContent = st ? "Togli statistiche" : "Aggiungi statistiche";
+}
+function openCard(p){
+  cardP = p;
+  $("alterIn").value = alterOf(p);
+  $("numIn").value = numOf(p);
+  renderFut(); renderStatEdit();
+  $("card").showModal();
+}
+$("alterIn").addEventListener("input", e=>{ state.alter[cardP] = e.target.value; save(); renderFut(); render(); });
+$("numIn").addEventListener("input", e=>{
+  const v = parseInt(e.target.value,10);
+  if(v>=1 && v<=99){ state.num[cardP] = v; save(); renderFut(); render(); }
+});
+$("statEdit").addEventListener("input", e=>{
+  const j = e.target.dataset.st; if(j==null) return;
+  state.stats[cardP][j] = +e.target.value; e.target.previousElementSibling.textContent = e.target.value;
+  save(); renderFut(); renderRoster();
+});
+$("statsToggle").addEventListener("click", ()=>{
+  if(state.stats[cardP]) delete state.stats[cardP]; else state.stats[cardP] = STATS.map(()=>60);
+  save(); renderFut(); renderStatEdit(); renderRoster();
+});
+$("cardClose").addEventListener("click", ()=>$("card").close());
+$("card").addEventListener("click", e=>{ if(e.target===$("card")) $("card").close(); });
+
+// ── Spostamenti in campo
 // sposta "from" su "to": scambio tra posti, entrata dalla panchina, uscita verso la panchina
 function move(from, to){
   if(!from || !to) return;
@@ -208,8 +499,7 @@ document.addEventListener("pointermove", e=>{
     drag.started = true; picked = null; render();
     const p = playerOf(drag.src);
     const g = document.createElement("div"); g.className="ghost";
-    g.innerHTML = shirt(INIT[p]) + '<span class="name">'+PLAYERS[p]+'</span>';
-    if(drag.src.kind==="slot" && drag.src.i===0) g.querySelector("path").style.fill="var(--gk)";
+    g.innerHTML = shirt(markOf(p), kitOfPlayer(p)) + '<span class="name">'+esc(ROSA[p].nome)+'</span>';
     document.body.appendChild(g); drag.ghost = g;
     const srcEl = drag.src.kind==="slot" ? $("slots").children[drag.src.i] : $("bench").querySelector('[data-p="'+drag.src.p+'"]');
     if(srcEl) srcEl.classList.add("ghosted");
@@ -254,15 +544,47 @@ document.addEventListener("click", e=>{
   if(here.kind==="bench" && picked.kind==="slot" && here.p!=null){ // posto ↔ panchina: scambio
     state.slots[picked.i] = here.p; save(); picked=null; render(); return;
   }
-  if(picked.kind==="bench" && here.kind==="slot"){ move(picked, here); }
-  else move(picked, here);
+  move(picked, here);
   picked = null; render();
 });
 
 $("reset").addEventListener("click", ()=>{ state.slots=[0,1,2,3,4,5,6,7]; picked=null; save(); render(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && picked){ picked=null; render(); } });
 
+// ── Link condivisibile: tutta la formazione (modulo, posti, divise, alter ego, statistiche) sta nell'indirizzo
+function toB64(o){ const b = new TextEncoder().encode(JSON.stringify(o)); let s=""; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function fromB64(t){ const s = atob(t.replace(/-/g,"+").replace(/_/g,"/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))); }
+
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2400); }
+
+$("share").addEventListener("click", async ()=>{
+  const url = location.href.split("#")[0] + "#f=" + toB64(state);
+  if(navigator.share){
+    try{ await navigator.share({title:"La mia formazione", text:"Ecco la mia formazione ("+MODULES[state.m].label+"):", url}); return; }
+    catch(e){ if(e.name==="AbortError") return; }
+  }
+  try{ await navigator.clipboard.writeText(url); toast("Link copiato: incollalo nella chat"); }
+  catch(_){ window.prompt("Copia il link:", url); }
+});
+
+let mine = null; // la propria formazione, per tornarci dopo aver aperto quella di un amico
+function loadFromHash(){
+  const m = location.hash.match(/^#f=([\w-]+)$/); if(!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  let shared; try{ shared = clean(fromB64(m[1])); }catch(_){ toast("Link della formazione non valido"); return; }
+  if(!mine) mine = JSON.parse(JSON.stringify(state));
+  state = shared; picked = null; save(); render();
+  $("banner").hidden = false;
+}
+$("undoShared").addEventListener("click", ()=>{
+  if(mine){ state = mine; mine = null; save(); render(); }
+  $("banner").hidden = true;
+});
+window.addEventListener("hashchange", loadFromHash);
+
 render();
+loadFromHash();
 })();
 </script>
 </body>
