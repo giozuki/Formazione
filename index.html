@@ -215,8 +215,11 @@ header p{margin:10px 0 0;color:var(--muted);max-width:42ch}
 .fut .shirt{width:7em;margin:1.2em 0 .3em 2.2em;filter:drop-shadow(0 .4em .35em rgba(0,0,0,.4))}
 .fut-name{font-family:var(--f-display);font-weight:900;font-size:1.9em;line-height:1.15;padding-top:.1em;text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fut-alter{font-style:italic;font-weight:600;font-size:.9em;min-height:1.25em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
-.fut-stats{display:grid;grid-template-columns:1fr 1fr;gap:.1em 1.2em;margin-top:.5em;padding-top:.5em;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);font-variant-numeric:tabular-nums}
-.fut-stats div{display:flex;gap:.35em;align-items:baseline;font-size:.85em;font-weight:600}
+.fut-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.1em 1.2em;margin-top:.5em;padding-top:.5em;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);font-variant-numeric:tabular-nums}
+.fut-stats div{display:flex;gap:.35em;align-items:baseline;font-size:.85em;font-weight:600;min-width:0}
+.fut-stats span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* statistica dal nome libero: maiuscolo condensato, così anche una parola lunga entra nella carta */
+.fut-stats .x span{font-family:var(--f-display);font-weight:900;font-size:1.12em;text-transform:uppercase;letter-spacing:.02em}
 .fut-stats b{font-family:var(--f-display);font-weight:900;font-size:1.4em;min-width:1.4em;text-align:right}
 
 /* Album */
@@ -258,8 +261,11 @@ dialog.card::backdrop{background:rgba(3,8,5,.75);backdrop-filter:blur(4px)}
 .field input{font:500 15px var(--f-body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;text-transform:none;letter-spacing:0;width:100%}
 .fields{display:grid;grid-template-columns:1fr 84px;gap:10px}
 .stat-edit{display:grid;gap:6px}
-.stat-edit label{display:grid;grid-template-columns:1fr 34px;align-items:center;gap:2px 8px;font-size:13px}
-.stat-edit input{grid-column:1/-1;width:100%;accent-color:var(--lime)}
+.stat-edit .stat-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:2px 8px;font-size:13px}
+.stat-edit input[type="range"]{grid-column:1/-1;width:100%;accent-color:var(--lime)}
+.stat-edit .lbl-in{font:600 13px var(--f-body);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--lime);border-radius:0;padding:2px 0;width:100%;min-width:0}
+.stat-edit .lbl-in::placeholder{color:var(--muted)}
+.stat-edit .lbl-in:focus-visible{outline:none;border-bottom-style:solid}
 .stat-edit output{font-family:var(--f-display);font-weight:900;font-size:19px;text-align:right;color:var(--lime)}
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
 
@@ -391,6 +397,7 @@ const ROSA = [
   {nome:"Fordog",   num:1,  alter:""},
 ];
 // Statistiche della figurina: compaiono solo se qualcuno le aggiunge.
+// L'ultima è la statistica "libera": ognuno può darle il nome che vuole dalla figurina (vuoto = Scuse a fine partita).
 const STATS = [["VEL","Velocità"],["TIR","Tiro"],["PAS","Passaggi"],["DRI","Dribbling"],["FIA","Fiato"],["SCU","Scuse a fine partita"]];
 
 // ── Divise. p = disegno: tinta | strisce | cerchi | meta | fascia | banda | centro | scacchi | bande
@@ -462,7 +469,7 @@ const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 
 // ── Stato: salvato sul telefono; alter ego, numeri e statistiche sono modifiche rispetto alla rosa
 const KEY = "formazione8-v1";
-const fresh = ()=>({m:0, slots:[0,1,2,3,4,5,6,7], kit:"rosso", gk:"blu", alter:{}, num:{}, stats:{}});
+const fresh = ()=>({m:0, slots:[0,1,2,3,4,5,6,7], kit:"rosso", gk:"blu", alter:{}, num:{}, stats:{}, lbl:{}});
 function clean(s){
   const d = fresh(); if(!s || typeof s!=="object") return d;
   if(MODULES[s.m]) d.m = s.m;
@@ -476,6 +483,7 @@ function clean(s){
   for(const [k,v] of Object.entries(obj(s.alter))) if(+k>=0 && +k<N && typeof v==="string") d.alter[k] = v.slice(0,28);
   for(const [k,v] of Object.entries(obj(s.num))) if(+k>=0 && +k<N && Number.isInteger(v) && v>=1 && v<=99) d.num[k] = v;
   for(const [k,v] of Object.entries(obj(s.stats))) if(+k>=0 && +k<N && Array.isArray(v) && v.length===STATS.length && v.every(x=>Number.isInteger(x) && x>=1 && x<=99)) d.stats[k] = v.slice();
+  for(const [k,v] of Object.entries(obj(s.lbl))) if(+k>=0 && +k<N && typeof v==="string" && v.trim()) d.lbl[k] = v.trim().slice(0,16);
   return d;
 }
 let state;
@@ -488,6 +496,7 @@ let is3d = true;
 try{ is3d = localStorage.getItem(VIEW_KEY)!=="2d"; }catch(_){}
 
 const alterOf = p=> p in state.alter ? state.alter[p] : ROSA[p].alter;
+const lastStatName = p=> state.lbl[p] || STATS[STATS.length-1][1];
 const numOf = p=> state.num[p] || ROSA[p].num;
 const markOf = p=> String(numOf(p));
 const ovrOf = p=> state.stats[p] ? Math.round(state.stats[p].reduce((a,b)=>a+b,0)/STATS.length) : null;
@@ -610,7 +619,9 @@ function futInner(p){
     + shirt(markOf(p), kitOfPlayer(p))
     + '<div class="fut-name">'+esc(ROSA[p].nome)+'</div>'
     + '<div class="fut-alter">'+(alt?"“"+esc(alt)+"”":"")+'</div>'
-    + (st ? '<div class="fut-stats">'+STATS.map(([c],j)=>'<div><b>'+st[j]+'</b>'+c+'</div>').join("")+'</div>' : '');
+    + (st ? '<div class="fut-stats">'+STATS.map(([c],j)=> j===STATS.length-1 && state.lbl[p]
+        ? '<div class="x"><b>'+st[j]+'</b><span>'+esc(state.lbl[p])+'</span></div>'
+        : '<div><b>'+st[j]+'</b><span>'+c+'</span></div>').join("")+'</div>' : '');
 }
 function renderAlbum(){
   $("album").innerHTML = ROSA.map((r,p)=>{
@@ -686,8 +697,12 @@ function burst(){
   }
 }
 function renderStatEdit(){
-  const st = state.stats[cardP];
-  $("statEdit").innerHTML = st ? STATS.map(([c,n],j)=>'<label>'+n+'<output>'+st[j]+'</output><input type="range" min="1" max="99" value="'+st[j]+'" data-st="'+j+'" aria-label="'+n+'"></label>').join("") : "";
+  const st = state.stats[cardP], last = STATS.length-1;
+  const range = (j,n)=>'<output>'+st[j]+'</output><input type="range" min="1" max="99" value="'+st[j]+'" data-st="'+j+'" aria-label="'+esc(n)+'">';
+  $("statEdit").innerHTML = st ? STATS.map(([c,n],j)=> j===last
+    // l'ultima statistica ha il nome libero, diverso per ogni giocatore
+    ? '<div class="stat-row custom"><input type="text" class="lbl-in" id="lblIn" maxlength="16" autocomplete="off" placeholder="'+n+'" value="'+esc(state.lbl[cardP]||"")+'" aria-label="Nome dell\'ultima statistica (vuoto: '+n+')">'+range(j, lastStatName(cardP))+'</div>'
+    : '<label class="stat-row">'+n+range(j,n)+'</label>').join("") : "";
   $("statsToggle").textContent = st ? "Togli statistiche" : "Aggiungi statistiche";
 }
 // entrata della figurina: giro su sé stessa, lampo e raggi dietro
@@ -711,6 +726,12 @@ $("numIn").addEventListener("input", e=>{
   if(v>=1 && v<=99){ state.num[cardP] = v; save(); renderFut(); render(); }
 });
 $("statEdit").addEventListener("input", e=>{
+  if(e.target.id==="lblIn"){
+    const v = e.target.value.trim().slice(0,16);
+    if(v) state.lbl[cardP] = v; else delete state.lbl[cardP];
+    e.target.parentNode.querySelector('input[type="range"]').setAttribute("aria-label", lastStatName(cardP));
+    save(); renderFut(); render(); return;
+  }
   const j = e.target.dataset.st; if(j==null) return;
   const before = tierOf(cardP);
   state.stats[cardP][j] = +e.target.value; e.target.previousElementSibling.textContent = e.target.value;
